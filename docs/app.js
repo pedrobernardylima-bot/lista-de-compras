@@ -173,3 +173,31 @@ $("form").addEventListener("submit", (e) => {
   parar();
   ler($("link").value);
 });
+
+$("colar").addEventListener("click", async () => {
+  parar();
+  try {
+    const texto = (await navigator.clipboard.readText()).trim();
+    if (!texto) return status("Não há link copiado.", true);
+    ler(texto);
+  } catch {
+    status("Não consegui colar. Use o campo abaixo.", true);
+    $("link").focus();
+  }
+});
+
+// Permite abrir o app já com a nota (atalho do celular): .../#nota=<link codificado>.
+// Depois do "#" o link não é enviado ao servidor da página; é apagado da barra ao ler.
+function lerDoEndereco() {
+  if (!location.hash.startsWith("#nota=")) return;
+  let link = location.hash.slice("#nota=".length);
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    if (!/^https?:\/\//i.test(link)) link = decodeURIComponent(link);
+  } catch {
+    return status("O link recebido está incompleto.", true);
+  }
+  ler(link);
+}
+window.addEventListener("hashchange", lerDoEndereco);
+lerDoEndereco();
