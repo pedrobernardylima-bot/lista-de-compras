@@ -48,14 +48,30 @@ function mostrar(nota) {
 }
 
 const tela = document.createElement("canvas");
-function decodificar(imagem, largura, altura) {
+const detector = "BarcodeDetector" in window ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
+
+function tentar(imagem, x, y, largura, altura) {
   const escala = Math.min(1, 1600 / Math.max(largura, altura));
   tela.width = Math.round(largura * escala);
   tela.height = Math.round(altura * escala);
   const ctx = tela.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
+  ctx.drawImage(imagem, x, y, largura, altura, 0, 0, tela.width, tela.height);
   const { data } = ctx.getImageData(0, 0, tela.width, tela.height);
   return window.jsQR(data, tela.width, tela.height)?.data ?? null;
+}
+
+// O QR code da nota é denso: usa o leitor do aparelho, se houver, e depois
+// a imagem inteira e o centro dela em resolução maior.
+async function decodificar(imagem, largura, altura) {
+  try {
+    const [achado] = (await detector?.detect(imagem)) ?? [];
+    if (achado) return achado.rawValue;
+  } catch {
+    // Leitor do aparelho indisponível: segue com o jsQR.
+  }
+  const lado = Math.round(Math.min(largura, altura) * 0.7);
+  return tentar(imagem, 0, 0, largura, altura) ??
+    tentar(imagem, (largura - lado) / 2, (altura - lado) / 2, lado, lado);
 }
 
 function parar() {
@@ -65,30 +81,36 @@ function parar() {
   $("camera").hidden = false;
 }
 
-function procurar() {
-  if (!fluxo) return;
+async function procurar(atual, inicio) {
+  if (fluxo !== atual) return;
   const v = $("video");
-  const texto = v.videoWidth ? decodificar(v, v.videoWidth, v.videoHeight) : null;
+  const texto = v.videoWidth ? await decodificar(v, v.videoWidth, v.videoHeight) : null;
+  if (fluxo !== atual) return;
   if (texto) {
     parar();
     ler(texto);
     return;
   }
-  setTimeout(procurar, 150);
+  if (Date.now() - inicio > 10000) {
+    status(`Ainda não li (câmera ${v.videoWidth}×${v.videoHeight}). Encha a tela com o QR code, sem sombra, ou use uma foto.`);
+  }
+  setTimeout(procurar, 150, atual, inicio);
 }
 
 $("camera").addEventListener("click", async () => {
   $("camera").hidden = true;
   try {
-    fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    fluxo = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+    });
     $("video").srcObject = fluxo;
     $("video").hidden = $("parar").hidden = false;
     await $("video").play();
     status("Aponte para o QR code da nota.");
-    procurar();
-  } catch {
+    procurar(fluxo, Date.now());
+  } catch (e) {
     parar();
-    status("Não consegui abrir a câmera. Use uma foto ou o link.", true);
+    status(`Não consegui abrir a câmera (${e.name}). Use uma foto ou o link.`, true);
   }
 });
 $("parar").addEventListener("click", () => { parar(); status(""); });
@@ -100,7 +122,7 @@ $("foto").addEventListener("change", async (e) => {
   parar();
   try {
     const imagem = await createImageBitmap(arquivo);
-    const texto = decodificar(imagem, imagem.width, imagem.height);
+    const texto = await decodificar(imagem, imagem.width, imagem.height);
     if (!texto) return status("Não achei um QR code na foto.", true);
     ler(texto);
   } catch {
