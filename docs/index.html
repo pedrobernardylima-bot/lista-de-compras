@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d6b4f">
+  <title>Lista de compras</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main>
+    <h1>Ler nota</h1>
+    <button id="camera" type="button">Ler QR code com a câmera</button>
+    <video id="video" playsinline muted hidden></video>
+    <button id="parar" type="button" class="secundario" hidden>Parar câmera</button>
+    <label class="botao secundario">Usar uma foto do QR code
+      <input id="foto" type="file" accept="image/*" hidden>
+    </label>
+    <form id="form">
+      <label for="link">Ou cole o link da nota</label>
+      <input id="link" type="url" inputmode="url" autocomplete="off" required>
+      <button type="submit" class="secundario">Ler link</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="resultado" hidden>
+      <h2 id="mercado"></h2>
+      <p id="resumo"></p>
+      <ul id="itens"></ul>
+    </section>
+  </main>
+  <script src="vendor/jsQR.js"></script>
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
