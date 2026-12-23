@@ -12,11 +12,11 @@
 <body>
   <main>
     <h1>Ler nota</h1>
-    <button id="colar" type="button">Colar o link da nota</button>
+    <button id="camera" type="button">Ler QR code com a câmera</button>
+    <button id="colar" type="button" class="secundario">Colar o link da nota</button>
     <label class="botao secundario">Fotografar o QR code
       <input id="tirar" type="file" accept="image/*" capture="environment" hidden>
     </label>
-    <button id="camera" type="button" class="secundario">Ler ao vivo (experimental)</button>
     <video id="video" playsinline muted hidden></video>
     <button id="parar" type="button" class="secundario" hidden>Parar câmera</button>
     <label class="botao secundario">Escolher uma foto já tirada
@@ -33,7 +33,7 @@
       <p id="resumo"></p>
       <ul id="itens"></ul>
     </section>
-    <p class="versao">versão 6</p>
+    <p class="versao">versão 7</p>
   </main>
   <script src="vendor/zxing-reader.js"></script>
   <script src="config.js"></script>
