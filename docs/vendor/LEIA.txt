@@ -1,0 +1,1 @@
+zxing_reader.wasm é o ZXing-C++ (https://github.com/zxing-cpp/zxing-cpp), sob a licença Apache 2.0.

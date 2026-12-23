@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { handle } from "../supabase/functions/ler-nota/handler.js";
 
 const raiz = fileURLToPath(new URL("../docs/", import.meta.url));
-const tipos = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
+const tipos = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".wasm": "application/wasm", ".css": "text/css",
   ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 
 createServer(async (req, res) => {
