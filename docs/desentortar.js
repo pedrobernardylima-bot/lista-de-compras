@@ -30,14 +30,14 @@ function mediaLocal(v, w, h, raio) {
 }
 
 /** Cinza reduzido, suavizado e centrado na claridade local: negativo é tinta. */
-function preparar({ data, width, height }, lado, raio) {
-  const escala = Math.min(1, lado / Math.max(width, height));
-  const w = Math.round(width * escala), h = Math.round(height * escala);
+function preparar({ data, width, height }, lado, raio, area = { x: 0, y: 0, w: width, h: height }) {
+  const escala = Math.min(1, lado / Math.max(area.w, area.h));
+  const w = Math.round(area.w * escala), h = Math.round(area.h * escala);
   const soma = new Float32Array(w * h), n = new Uint32Array(w * h);
-  for (let y = 0; y < height; y++) {
+  for (let y = 0; y < area.h; y++) {
     const destino = Math.min(h - 1, Math.floor(y * escala)) * w;
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4, j = destino + Math.min(w - 1, Math.floor(x * escala));
+    for (let x = 0; x < area.w; x++) {
+      const i = ((area.y + y) * width + area.x + x) * 4, j = destino + Math.min(w - 1, Math.floor(x * escala));
       soma[j] += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
       n[j]++;
     }
@@ -45,7 +45,7 @@ function preparar({ data, width, height }, lado, raio) {
   const cinza = soma.map((s, i) => s / n[i]);
   const suave = mediaLocal(mediaLocal(cinza, w, h, raio), w, h, raio);
   const fundo = mediaLocal(cinza, w, h, Math.round(lado / 12));
-  return { v: suave.map((s, i) => s - fundo[i]), w, h };
+  return { v: suave.map((s, i) => s - fundo[i]), w, h, escala, area };
 }
 
 function manchas({ v, w, h }, corte) {
@@ -68,7 +68,7 @@ function manchas({ v, w, h }, corte) {
     }
     const largura = x1 - x0 + 1, altura = y1 - y0 + 1;
     if (area >= 9 && largura >= 3 && altura >= 3) {
-      lista.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, largura, altura, cheio: area / (largura * altura) });
+      lista.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, largura, altura, area, cheio: area / (largura * altura) });
     }
   }
   return lista;
@@ -77,25 +77,31 @@ function manchas({ v, w, h }, corte) {
 /**
  * Quadrado de canto: miolo cheio de 3 módulos, anel claro a 2 módulos do centro
  * e anel escuro a 3. O anel de fora pode estar colado em sombra ou fundo escuro.
+ * Os anéis são testados em vários ângulos, para aceitar a foto inclinada.
  */
 function cantos(imagem, corte) {
   const achados = [];
   for (const m of manchas(imagem, corte)) {
     const forma = m.largura / m.altura;
-    if (m.cheio < 0.55 || m.largura < 8 || forma < 0.55 || forma > 1.8) continue;
-    const mx = m.largura / 3, my = m.altura / 3;
-    const escuros = (r) => {
-      let n = 0;
-      for (let i = -4; i < 4; i++) {
-        const t = (i / 4) * r;
-        for (const [x, y] of [[t, -r], [r, t], [-t, r], [-r, -t]]) {
-          if (valor(imagem, m.x + x * mx, m.y + y * my) < corte / 2) n++;
+    if (m.cheio < 0.45 || m.area < 36 || forma < 0.55 || forma > 1.8) continue;
+    const modulo = Math.sqrt(m.area) / 3;
+    let nota = 0;
+    for (let grau = -42; grau <= 45; grau += 7) {
+      const cos = Math.cos(grau * Math.PI / 180) * modulo, sen = Math.sin(grau * Math.PI / 180) * modulo;
+      const escuros = (r) => {
+        let n = 0;
+        for (let i = -4; i < 4; i++) {
+          const t = (i / 4) * r;
+          for (const [x, y] of [[t, -r], [r, t], [-t, r], [-r, -t]]) {
+            if (valor(imagem, m.x + x * cos - y * sen, m.y + x * sen + y * cos) < corte / 2) n++;
+          }
         }
-      }
-      return n / 32;
-    };
-    const nota = escuros(3) - escuros(2);
-    if (nota > 0.5) achados.push({ x: m.x, y: m.y, modulo: (mx + my) / 2, nota });
+        return n / 32;
+      };
+      nota = Math.max(nota, escuros(3) - escuros(2));
+      if (nota > 0.85) break;
+    }
+    if (nota > 0.5) achados.push({ x: m.x, y: m.y, modulo, nota });
   }
   return achados.sort((a, b) => b.nota - a.nota).slice(0, 12);
 }
@@ -292,27 +298,54 @@ function redesenhar(imagem, { n, mapa, controle, foto }, raio, corte) {
   return { data, width: lado, height: lado };
 }
 
+/** Recorte da foto original em volta do código achado, com folga. */
+function recorte({ escala, area }, { pontos: [a, b, c], modulo }, { width, height }) {
+  const quatro = [a, b, c, { x: b.x + c.x - a.x, y: b.y + c.y - a.y }];
+  const folga = 7 * modulo;
+  const de = (v, inicio) => inicio + v / escala;
+  const x0 = Math.max(0, Math.floor(de(Math.min(...quatro.map((p) => p.x)) - folga, area.x)));
+  const y0 = Math.max(0, Math.floor(de(Math.min(...quatro.map((p) => p.y)) - folga, area.y)));
+  const x1 = Math.min(width, Math.ceil(de(Math.max(...quatro.map((p) => p.x)) + folga, area.x)));
+  const y1 = Math.min(height, Math.ceil(de(Math.max(...quatro.map((p) => p.y)) + folga, area.y)));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+async function decifrar(imagem, trio, ler) {
+  const estimada = Math.round((trio.distancia / trio.modulo + 7 - 17) / 4);
+  const ajustes = Object.keys(ALINHAMENTO).map(Number)
+    .filter((v) => Math.abs(v - estimada) <= 2)
+    .map((v) => ajustar(imagem, trio, v))
+    .sort((p, q) => q.nota - p.nota);
+  for (const ajuste of ajustes.slice(0, 2)) {
+    for (const amostra of [0.15, 0.3]) {
+      for (const limiar of [-6, 0, -14, 6]) {
+        const texto = await ler(redesenhar(imagem, ajuste, amostra, limiar));
+        if (texto) return texto;
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Tenta recuperar o QR code de uma imagem ({ data RGBA, width, height }).
  * `ler(imagemLimpa)` deve devolver o texto ou null.
  */
 export async function desentortar(original, ler) {
-  for (const [lado, raio, corte] of [[1000, 3, -8], [800, 2, -8], [1000, 2, 0], [700, 1, -8], [1200, 4, -12]]) {
-    const imagem = preparar(original, lado, raio);
-    const trio = esquadro(cantos(imagem, corte));
-    if (!trio) continue;
-    const estimada = Math.round((trio.distancia / trio.modulo + 7 - 17) / 4);
-    const ajustes = Object.keys(ALINHAMENTO).map(Number)
-      .filter((v) => Math.abs(v - estimada) <= 2)
-      .map((v) => ajustar(imagem, trio, v))
-      .sort((p, q) => q.nota - p.nota);
-    for (const ajuste of ajustes.slice(0, 2)) {
-      for (const amostra of [0.15, 0.3]) {
-        for (const limiar of [-6, 0, -14, 6]) {
-          const texto = await ler(redesenhar(imagem, ajuste, amostra, limiar));
-          if (texto) return texto;
-        }
-      }
+  let decifragens = 0;
+  for (const [lado, raio, corte] of [[1000, 3, -8], [800, 2, -8], [1000, 2, 0], [700, 1, -8], [1200, 4, -12], [1400, 1, -8]]) {
+    const inteira = preparar(original, lado, raio);
+    const achado = esquadro(cantos(inteira, corte));
+    if (!achado) continue;
+    // Com o código localizado, refaz a preparação só nele: a distância da foto deixa de importar.
+    const area = recorte(inteira, achado, original);
+    for (const [l, r, c] of [[900, 3, -8], [700, 2, -8], [900, 2, 0]]) {
+      const perto = preparar(original, l, r, area);
+      const trio = esquadro(cantos(perto, c));
+      if (!trio) continue;
+      const texto = await decifrar(perto, trio, ler);
+      if (texto) return texto;
+      if (++decifragens >= 5) return null;
     }
   }
   return null;

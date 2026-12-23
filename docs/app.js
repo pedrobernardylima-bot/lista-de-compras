@@ -89,7 +89,7 @@ async function lerLimpo(imagem) {
 
 // Último recurso, para cupom granulado ou curvo: redesenha o código antes de ler.
 function corrigir(imagem, largura, altura) {
-  const escala = Math.min(1, 2000 / Math.max(largura, altura));
+  const escala = Math.min(1, 2600 / Math.max(largura, altura));
   tela.width = Math.round(largura * escala);
   tela.height = Math.round(altura * escala);
   const ctx = tela.getContext("2d", { willReadFrequently: true });
@@ -159,7 +159,7 @@ $("foto").addEventListener("change", async (e) => {
     status("Procurando o QR code…");
     const texto = await decodificar(imagem, imagem.width, imagem.height) ??
       await corrigir(imagem, imagem.width, imagem.height);
-    if (!texto) return status("Não achei um QR code na foto.", true);
+    if (!texto) return status(`Não achei um QR code na foto (${imagem.width}×${imagem.height}).`, true);
     ler(texto);
   } catch {
     status("Não consegui abrir essa foto.", true);
