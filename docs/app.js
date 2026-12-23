@@ -1,4 +1,5 @@
 import { desentortar } from "./desentortar.js";
+import { notaLida, notaDescartada } from "./conta.js";
 
 const $ = (id) => document.getElementById(id);
 const { endpoint, chave } = window.CONFIG;
@@ -16,6 +17,7 @@ const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "B
 async function ler(url) {
   const meu = ++pedido;
   $("resultado").hidden = true;
+  notaDescartada();
   status("Lendo a nota…");
   try {
     const cabecalhos = { "content-type": "application/json" };
@@ -23,7 +25,10 @@ async function ler(url) {
     const r = await fetch(endpoint, { method: "POST", headers: cabecalhos, body: JSON.stringify({ url }) });
     const nota = await r.json();
     if (!r.ok) throw new Error(nota.erro || "Não consegui ler a nota.");
-    if (meu === pedido) mostrar(nota);
+    if (meu === pedido) {
+      mostrar(nota);
+      notaLida(nota, url);
+    }
   } catch (e) {
     if (meu !== pedido) return;
     status(e instanceof TypeError || e instanceof SyntaxError ? "Sem resposta do servidor." : e.message, true);
@@ -41,6 +46,7 @@ function mostrar(nota) {
     const qtd = document.createElement("strong");
     nome.textContent = i.nome;
     qtd.textContent = `${formato(i.consumo)} ${i.unidade}`;
+    li.dataset.codigo = i.codigo;
     li.append(nome, qtd);
     return li;
   }));
