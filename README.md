@@ -4,9 +4,10 @@ App que vai sugerir o que comprar no mercado a partir das notas fiscais e do con
 
 ## O que já faz
 
-Lê o QR code de uma NFC-e do Paraná (câmera, foto ou link; `docs/desentortar.js` recupera cupom granulado ou curvo), extrai os itens, soma os repetidos e mostra a lista com peso ou volume. Nada é salvo.
+- Lê o QR code de uma NFC-e do Paraná (câmera, foto ou link; `docs/desentortar.js` recupera cupom granulado ou curvo), soma os repetidos e mostra a lista com peso ou volume.
+- Com login, salva a compra numa casa compartilhada (convite por link), recusa nota repetida e compara o preço por kg, litro ou unidade com a compra anterior no mesmo mercado.
 
-Ainda não há: previsão de consumo, casa compartilhada, login e banco de dados.
+Ainda não há previsão de consumo.
 
 ## Rodar
 
@@ -28,7 +29,13 @@ A função `ler-nota` está no projeto Supabase `lista-de-compras`, e `docs/conf
 
 Para abrir no celular, ative o GitHub Pages: Settings, Pages, "Deploy from a branch", branch `main`, pasta `/docs`.
 
-A função ainda não exige login: quem tiver a chave anon pode usá-la. Ela só consulta notas da Fazenda do Paraná.
+A função de leitura não exige login: quem tiver a chave anon pode usá-la. Ela só consulta notas da Fazenda do Paraná. Os dados salvos são protegidos por casa no banco (`supabase/migrations`).
+
+## Login com Google
+
+1. No console do Google, crie um cliente OAuth do tipo "Aplicativo da Web", com origem `https://pedrobernardylima-bot.github.io` e redirecionamento `https://uwukagrjbwyblwxmxbrt.supabase.co/auth/v1/callback`.
+2. No Supabase, em Authentication, ative o provedor Google com o ID e o segredo do cliente. O segredo nunca entra neste repositório.
+3. Em URL Configuration, use `https://pedrobernardylima-bot.github.io/lista-de-compras/` como Site URL e Redirect URL.
 
 ## Privacidade
 

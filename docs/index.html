@@ -12,6 +12,19 @@
 <body>
   <main>
     <h1>Ler nota</h1>
+    <section id="conta" hidden>
+      <p id="conta-texto"></p>
+      <button id="entrar" type="button" class="secundario" hidden>Entrar com Google</button>
+      <form id="nova-casa" hidden>
+        <label for="nome-casa">Nome da sua casa</label>
+        <input id="nome-casa" maxlength="60" required>
+        <button type="submit">Criar casa</button>
+      </form>
+      <div id="acoes-conta" class="linha" hidden>
+        <button id="convidar" type="button" class="secundario">Convidar</button>
+        <button id="sair" type="button" class="secundario">Sair</button>
+      </div>
+    </section>
     <button id="camera" type="button">Ler QR code com a câmera</button>
     <button id="colar" type="button" class="secundario">Colar o link da nota</button>
     <label class="botao secundario">Fotografar o QR code
@@ -31,12 +44,18 @@
     <section id="resultado" hidden>
       <h2 id="mercado"></h2>
       <p id="resumo"></p>
+      <button id="salvar" type="button" hidden>Salvar compra</button>
       <ul id="itens"></ul>
     </section>
-    <p class="versao">versão 7</p>
+    <section id="compras" hidden>
+      <h2>Compras salvas</h2>
+      <ul id="lista-compras"></ul>
+    </section>
+    <p class="versao">versão 8</p>
   </main>
   <script src="vendor/zxing-reader.js"></script>
   <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

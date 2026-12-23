@@ -8,7 +8,7 @@ h2 { font-size: 1.1rem; }
 button, .botao, input { width: 100%; min-height: 3rem; font: inherit; border-radius: .6rem; }
 button, .botao { border: 2px solid var(--verde); background: var(--verde); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .secundario { background: transparent; color: inherit; }
-input[type=url] { padding: 0 .75rem; border: 1px solid #8888; }
+input[type=url], input:not([type]) { padding: 0 .75rem; border: 1px solid #8888; }
 form { display: grid; gap: .5rem; }
 video { width: 100%; border-radius: .6rem; }
 .erro { color: #d33; }
@@ -16,3 +16,10 @@ ul { list-style: none; padding: 0; margin: .75rem 0 0; }
 li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid #8884; }
 li strong { white-space: nowrap; }
 .versao { font-size: .8rem; opacity: .6; text-align: center; }
+section { display: grid; gap: .5rem; }
+.linha { display: flex; gap: .5rem; }
+li { flex-wrap: wrap; }
+li[data-codigo] { cursor: pointer; }
+li small { flex-basis: 100%; opacity: .75; white-space: pre-line; }
+li small.subiu { color: #d33; opacity: 1; }
+li small.caiu { color: #2a9d6a; opacity: 1; }
