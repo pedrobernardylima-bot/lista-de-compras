@@ -149,7 +149,7 @@ $("camera").addEventListener("click", async () => {
 });
 $("parar").addEventListener("click", () => { parar(); status(""); });
 
-$("foto").addEventListener("change", async (e) => {
+async function lerFoto(e) {
   const arquivo = e.target.files[0];
   e.target.value = "";
   if (!arquivo) return;
@@ -164,7 +164,9 @@ $("foto").addEventListener("change", async (e) => {
   } catch {
     status("Não consegui abrir essa foto.", true);
   }
-});
+}
+$("tirar").addEventListener("change", lerFoto);
+$("foto").addEventListener("change", lerFoto);
 
 $("form").addEventListener("submit", (e) => {
   e.preventDefault();
