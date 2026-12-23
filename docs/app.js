@@ -1,3 +1,5 @@
+import { desentortar } from "./desentortar.js";
+
 const $ = (id) => document.getElementById(id);
 const { endpoint, chave } = window.CONFIG;
 let fluxo = null;
@@ -80,6 +82,21 @@ async function decodificar(imagem, largura, altura) {
     await tentar(imagem, (largura - lado) / 2, (altura - lado) / 2, lado, lado);
 }
 
+async function lerLimpo(imagem) {
+  const [achado] = await window.ZXingWASM.readBarcodes(imagem, { formats: ["QRCode"] });
+  return achado?.text ?? null;
+}
+
+// Último recurso, para cupom granulado ou curvo: redesenha o código antes de ler.
+function corrigir(imagem, largura, altura) {
+  const escala = Math.min(1, 2000 / Math.max(largura, altura));
+  tela.width = Math.round(largura * escala);
+  tela.height = Math.round(altura * escala);
+  const ctx = tela.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(imagem, 0, 0, tela.width, tela.height);
+  return desentortar(ctx.getImageData(0, 0, tela.width, tela.height), lerLimpo);
+}
+
 function parar() {
   fluxo?.getTracks().forEach((t) => t.stop());
   fluxo = null;
@@ -87,12 +104,16 @@ function parar() {
   $("camera").hidden = false;
 }
 
-async function procurar(atual, inicio) {
+async function procurar(atual, inicio, volta = 0) {
   if (fluxo !== atual) return;
   const v = $("video");
   let texto = null;
   try {
-    if (v.videoWidth) texto = await decodificar(v, v.videoWidth, v.videoHeight);
+    if (v.videoWidth) {
+      texto = await decodificar(v, v.videoWidth, v.videoHeight);
+      // A correção é mais pesada: só a cada poucas voltas.
+      if (!texto && volta % 8 === 4) texto = await corrigir(v, v.videoWidth, v.videoHeight);
+    }
   } catch {
     parar();
     status("O leitor de QR code não carregou. Recarregue a página ou use o link.", true);
@@ -107,7 +128,7 @@ async function procurar(atual, inicio) {
   if (Date.now() - inicio > 10000) {
     status(`Ainda não li (câmera ${v.videoWidth}×${v.videoHeight}). Encha a tela com o QR code, sem sombra, ou use uma foto.`);
   }
-  setTimeout(procurar, 150, atual, inicio);
+  setTimeout(procurar, 150, atual, inicio, volta + 1);
 }
 
 $("camera").addEventListener("click", async () => {
@@ -135,7 +156,9 @@ $("foto").addEventListener("change", async (e) => {
   parar();
   try {
     const imagem = await createImageBitmap(arquivo);
-    const texto = await decodificar(imagem, imagem.width, imagem.height);
+    status("Procurando o QR code…");
+    const texto = await decodificar(imagem, imagem.width, imagem.height) ??
+      await corrigir(imagem, imagem.width, imagem.height);
     if (!texto) return status("Não achei um QR code na foto.", true);
     ler(texto);
   } catch {
