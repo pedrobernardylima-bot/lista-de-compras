@@ -1,5 +1,6 @@
 // Login, casa compartilhada, compras salvas e histórico de preço.
 import { comparar, dataBr, precoPor } from "./preco.js";
+import { comprasMudaram, definirCasa } from "./sugestao.js";
 
 const { supabaseUrl, anon } = window.CONFIG;
 const $ = (id) => document.getElementById(id);
@@ -53,6 +54,7 @@ async function listarCompras() {
 
 async function atualizar(sessao) {
   casa = null;
+  definirCasa(banco, null);
   $("conta").hidden = false;
   $("entrar").hidden = $("nova-casa").hidden = $("acoes-conta").hidden = $("compras").hidden = true;
   if (!sessao) {
@@ -75,13 +77,14 @@ async function atualizar(sessao) {
     }
     if (error) alert(error.code === "P0001" ? error.message : "Convite inválido.");
   }
-  const { data, error } = await banco.from("casas").select("id, nome").maybeSingle();
+  const { data, error } = await banco.from("casas").select("id, nome, adultos, criancas").maybeSingle();
   if (error) return falhou(error);
   casa = data;
   $("nova-casa").hidden = Boolean(casa);
   $("convidar").hidden = !casa;
   aviso(casa ? `Casa: ${casa.nome}` : "Crie a sua casa para salvar as compras.");
   botaoSalvar();
+  definirCasa(banco, casa);
   if (casa) await listarCompras();
 }
 
@@ -161,6 +164,7 @@ $("salvar").addEventListener("click", async () => {
     }
   }
   listarCompras();
+  comprasMudaram();
 });
 
 // Tocar num item mostra as compras anteriores dele no mesmo mercado.

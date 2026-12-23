@@ -11,7 +11,7 @@
 </head>
 <body>
   <main>
-    <h1>Ler nota</h1>
+    <h1>Lista de compras</h1>
     <section id="conta" hidden>
       <p id="conta-texto"></p>
       <button id="entrar" type="button" class="secundario" hidden>Entrar com Google</button>
@@ -25,6 +25,34 @@
         <button id="sair" type="button" class="secundario">Sair</button>
       </div>
     </section>
+    <button id="o-que-comprar" type="button" hidden>O que comprar</button>
+    <section id="sugestao" hidden>
+      <p id="sugestao-aviso" role="status"></p>
+      <form id="moradores" hidden>
+        <label for="adultos">Adultos</label>
+        <input id="adultos" type="number" min="1" max="20" value="2" required>
+        <label for="criancas">Crianças</label>
+        <input id="criancas" type="number" min="0" max="20" value="0" required>
+        <button type="submit">Continuar</button>
+      </form>
+      <div id="sugestao-listas" hidden>
+        <ul id="comprar"></ul>
+        <details id="tem"><summary>Ainda deve ter (<span id="tem-total"></span>)</summary><ul id="tem-lista"></ul></details>
+        <details id="sem"><summary>Sem estimativa (<span id="sem-total"></span>)</summary><ul id="sem-lista"></ul></details>
+        <details id="escondidos"><summary>Escondidos (<span id="escondidos-total"></span>)</summary><ul id="escondidos-lista"></ul></details>
+        <details>
+          <summary>Adicionar um item sem nota</summary>
+          <form id="manual">
+            <input id="manual-nome" placeholder="Nome do item" maxlength="80" required>
+            <input id="manual-qtd" type="number" min="0.001" step="any" placeholder="Quantidade" required>
+            <select id="manual-unidade" aria-label="Unidade"><option>un</option><option>kg</option><option>l</option></select>
+            <button type="submit" class="secundario">Adicionar</button>
+          </form>
+        </details>
+        <button id="mudar-moradores" type="button" class="pequeno">Mudar moradores</button>
+      </div>
+    </section>
+    <h2>Registrar compra</h2>
     <button id="camera" type="button">Ler QR code com a câmera</button>
     <button id="colar" type="button" class="secundario">Colar o link da nota</button>
     <label class="botao secundario">Fotografar o QR code
@@ -51,7 +79,7 @@
       <h2>Compras salvas</h2>
       <ul id="lista-compras"></ul>
     </section>
-    <p class="versao">versão 8</p>
+    <p class="versao">versão 9</p>
   </main>
   <script src="vendor/zxing-reader.js"></script>
   <script src="config.js"></script>

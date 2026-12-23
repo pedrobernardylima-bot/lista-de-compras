@@ -6,8 +6,7 @@ App que vai sugerir o que comprar no mercado a partir das notas fiscais e do con
 
 - Lê o QR code de uma NFC-e do Paraná (câmera, foto ou link; `docs/desentortar.js` recupera cupom granulado ou curvo), soma os repetidos e mostra a lista com peso ou volume.
 - Com login, salva a compra numa casa compartilhada (convite por link), recusa nota repetida e compara o preço por kg, litro ou unidade com a compra anterior no mesmo mercado.
-
-Ainda não há previsão de consumo.
+- **O que comprar:** estima o que ainda há em casa pelo número de moradores e pelas compras, e lista o que deve acabar antes da próxima ida ao mercado (`docs/previsao.js`). Só o consumo de arroz e feijão vem do IBGE; os demais valores iniciais são aproximações.
 
 ## Rodar
 
