@@ -1,30 +1,34 @@
 // Previsão de consumo: o que a casa ainda tem e o que deve acabar antes da próxima ida ao mercado.
 
 // ano = consumo por adulto em um ano, na unidade indicada. validade = dias até estragar.
-// Só arroz e feijão vêm do IBGE (POF 2017-2018, média do Brasil); o resto é aproximação
-// inicial, corrigida pelas compras e pelos toques "ainda tenho" e "já acabou".
+// Fonte: IBGE, POF 2017-2018, Tabela 6 (aquisição por pessoa no domicílio, média do Brasil):
+// leite (kg lido como litro), arroz, feijão, açúcar (cristal + refinado), macarrão, farinha de
+// trigo, ovos (3,328 kg, supondo 55 g por ovo), pão francês, carnes bovina e suína, frango,
+// banana, tomate, cebola e batata. https://biblioteca.ibge.gov.br/visualizacao/livros/liv101704.pdf
+// Os demais valores, as validades e o peso de 0,6 por criança são aproximações.
+// Tudo é corrigido pelas compras e pelos toques "ainda tenho" e "já acabou".
 // A ordem importa: "Bisc Maca" é biscoito, não fruta.
 export const CATEGORIAS = [
   { id: "biscoito", nome: "Biscoito", unidade: "kg", ano: 5, validade: 60, busca: /\b(bisc|biscoito|bolacha)/ },
-  { id: "leite", nome: "Leite", unidade: "l", ano: 30, validade: 90, busca: /^(?!.*\b(cond|condensado|po|doce|coco)\b).*\b(leite|lte)\b/ },
+  { id: "leite", nome: "Leite", unidade: "l", ano: 25.808, validade: 90, busca: /^(?!.*\b(cond|condensado|po|doce|coco)\b).*\b(leite|lte)\b/ },
   { id: "cafe", nome: "Café", unidade: "kg", ano: 3, busca: /\bcafe\b/ },
   { id: "arroz", nome: "Arroz", unidade: "kg", ano: 19.763, busca: /\b(arroz|arz)\b/ },
   { id: "feijao", nome: "Feijão", unidade: "kg", ano: 5.908, busca: /\bfeij/ },
-  { id: "acucar", nome: "Açúcar", unidade: "kg", ano: 12, busca: /\bacucar\b/ },
+  { id: "acucar", nome: "Açúcar", unidade: "kg", ano: 9.752, busca: /\bacucar\b/ },
   { id: "sal", nome: "Sal", unidade: "kg", ano: 2, busca: /^sal\b/ },
   { id: "oleo", nome: "Óleo", unidade: "l", ano: 5, busca: /\boleo\b/ },
-  { id: "macarrao", nome: "Macarrão", unidade: "kg", ano: 4, busca: /\b(macarrao|mac|espaguete)\b/ },
-  { id: "farinha", nome: "Farinha de trigo", unidade: "kg", ano: 3, busca: /\bfar(inha)? (de )?trigo/ },
+  { id: "macarrao", nome: "Macarrão", unidade: "kg", ano: 3.117, busca: /\b(macarrao|mac|espaguete)\b/ },
+  { id: "farinha", nome: "Farinha de trigo", unidade: "kg", ano: 2.229, busca: /\bfar(inha)? (de )?trigo/ },
   { id: "molho", nome: "Molho de tomate", unidade: "kg", ano: 3, busca: /\b(molho|extrato)\b.*tom/ },
-  { id: "ovos", nome: "Ovos", unidade: "un", ano: 150, validade: 30, busca: /\bovos?\b/ },
-  { id: "pao", nome: "Pão", unidade: "kg", ano: 18, validade: 5, busca: /\bpao\b/ },
-  { id: "bovina", nome: "Carne bovina", unidade: "kg", ano: 15, validade: 30, busca: /\b(patinho|alcatra|coxao|acem|contra ?file|picanha|maminha|bov|bovin[ao])\b/ },
-  { id: "suina", nome: "Carne suína", unidade: "kg", ano: 6, validade: 30, busca: /\b(suin[ao]|bisteca|lombo|pernil)\b/ },
-  { id: "frango", nome: "Frango", unidade: "kg", ano: 14, validade: 30, busca: /\b(frango|fgo|sobrecoxa)\b/ },
-  { id: "banana", nome: "Banana", unidade: "kg", ano: 12, validade: 7, busca: /\bbanana\b/ },
-  { id: "tomate", nome: "Tomate", unidade: "kg", ano: 6, validade: 8, busca: /\btomate\b/ },
-  { id: "cebola", nome: "Cebola", unidade: "kg", ano: 4, validade: 30, busca: /\bcebola\b/ },
-  { id: "batata", nome: "Batata", unidade: "kg", ano: 6, validade: 30, busca: /\bbatata\b/ },
+  { id: "ovos", nome: "Ovos", unidade: "un", ano: 61, validade: 30, busca: /\bovos?\b/ },
+  { id: "pao", nome: "Pão", unidade: "kg", ano: 9.491, validade: 5, busca: /\bpao\b/ },
+  { id: "bovina", nome: "Carne bovina", unidade: "kg", ano: 13.352, validade: 30, busca: /\b(patinho|alcatra|coxao|acem|contra ?file|picanha|maminha|bov|bovin[ao])\b/ },
+  { id: "suina", nome: "Carne suína", unidade: "kg", ano: 4.88, validade: 30, busca: /\b(suin[ao]|bisteca|lombo|pernil)\b/ },
+  { id: "frango", nome: "Frango", unidade: "kg", ano: 12.24, validade: 30, busca: /\b(frango|fgo|sobrecoxa)\b/ },
+  { id: "banana", nome: "Banana", unidade: "kg", ano: 7.078, validade: 7, busca: /\bbanana\b/ },
+  { id: "tomate", nome: "Tomate", unidade: "kg", ano: 4.209, validade: 8, busca: /\btomate\b/ },
+  { id: "cebola", nome: "Cebola", unidade: "kg", ano: 3.104, validade: 30, busca: /\bcebola\b/ },
+  { id: "batata", nome: "Batata", unidade: "kg", ano: 4.017, validade: 30, busca: /\bbatata\b/ },
   { id: "queijo", nome: "Queijo", unidade: "kg", ano: 3, validade: 20, busca: /\b(qjo|queijo|muss)/ },
   { id: "manteiga", nome: "Manteiga", unidade: "kg", ano: 1, validade: 60, busca: /\bmanteiga\b/ },
   { id: "requeijao", nome: "Requeijão", unidade: "kg", ano: 1.5, validade: 15, busca: /\breq(ueijao)?\b/ },
