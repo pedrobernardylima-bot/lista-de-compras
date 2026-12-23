@@ -4,7 +4,7 @@ App que vai sugerir o que comprar no mercado a partir das notas fiscais e do con
 
 ## O que já faz
 
-Lê o QR code de uma NFC-e do Paraná (câmera, foto ou link), extrai os itens, soma os repetidos e mostra a lista com peso ou volume. Nada é salvo.
+Lê o QR code de uma NFC-e do Paraná (câmera, foto ou link; `docs/desentortar.js` recupera cupom granulado ou curvo), extrai os itens, soma os repetidos e mostra a lista com peso ou volume. Nada é salvo.
 
 Ainda não há: previsão de consumo, casa compartilhada, login e banco de dados.
 
