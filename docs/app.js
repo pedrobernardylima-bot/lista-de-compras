@@ -50,28 +50,34 @@ function mostrar(nota) {
 const tela = document.createElement("canvas");
 const detector = "BarcodeDetector" in window ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
 
-function tentar(imagem, x, y, largura, altura) {
+// Leitor ZXing servido pelo próprio app (sem CDN).
+window.ZXingWASM.prepareZXingModule({
+  overrides: { locateFile: (arquivo) => new URL(`vendor/${arquivo}`, document.baseURI).href },
+});
+
+async function tentar(imagem, x, y, largura, altura) {
   const escala = Math.min(1, 1600 / Math.max(largura, altura));
   tela.width = Math.round(largura * escala);
   tela.height = Math.round(altura * escala);
   const ctx = tela.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(imagem, x, y, largura, altura, 0, 0, tela.width, tela.height);
-  const { data } = ctx.getImageData(0, 0, tela.width, tela.height);
-  return window.jsQR(data, tela.width, tela.height)?.data ?? null;
+  const pixels = ctx.getImageData(0, 0, tela.width, tela.height);
+  const [achado] = await window.ZXingWASM.readBarcodes(pixels, { formats: ["QRCode"], tryHarder: true });
+  return achado?.text ?? null;
 }
 
-// O QR code da nota é denso: usa o leitor do aparelho, se houver, e depois
-// a imagem inteira e o centro dela em resolução maior.
+// O QR code da nota é denso: usa o leitor do aparelho, se houver, e depois o
+// ZXing na imagem inteira e o centro dela em resolução maior.
 async function decodificar(imagem, largura, altura) {
   try {
     const [achado] = (await detector?.detect(imagem)) ?? [];
     if (achado) return achado.rawValue;
   } catch {
-    // Leitor do aparelho indisponível: segue com o jsQR.
+    // Leitor do aparelho indisponível: segue com o ZXing.
   }
   const lado = Math.round(Math.min(largura, altura) * 0.7);
-  return tentar(imagem, 0, 0, largura, altura) ??
-    tentar(imagem, (largura - lado) / 2, (altura - lado) / 2, lado, lado);
+  return await tentar(imagem, 0, 0, largura, altura) ??
+    await tentar(imagem, (largura - lado) / 2, (altura - lado) / 2, lado, lado);
 }
 
 function parar() {
@@ -84,7 +90,14 @@ function parar() {
 async function procurar(atual, inicio) {
   if (fluxo !== atual) return;
   const v = $("video");
-  const texto = v.videoWidth ? await decodificar(v, v.videoWidth, v.videoHeight) : null;
+  let texto = null;
+  try {
+    if (v.videoWidth) texto = await decodificar(v, v.videoWidth, v.videoHeight);
+  } catch {
+    parar();
+    status("O leitor de QR code não carregou. Recarregue a página ou use o link.", true);
+    return;
+  }
   if (fluxo !== atual) return;
   if (texto) {
     parar();
