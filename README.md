@@ -24,9 +24,9 @@ Abra http://localhost:8000.
 
 ## Publicar
 
-1. Publique `supabase/functions/ler-nota` como Edge Function do Supabase.
-2. Coloque o endereço da função e a chave anon em `docs/config.js`.
-3. Ative o GitHub Pages na pasta `docs/` do branch `main`.
+A função `ler-nota` está no projeto Supabase `lista-de-compras`, e `docs/config.js` já aponta para ela. Depois de mudar `supabase/functions/ler-nota`, publique de novo.
+
+Para abrir no celular, ative o GitHub Pages: Settings, Pages, "Deploy from a branch", branch `main`, pasta `/docs`.
 
 A função ainda não exige login: quem tiver a chave anon pode usá-la. Ela só consulta notas da Fazenda do Paraná.
 
