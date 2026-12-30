@@ -1,5 +1,6 @@
 // Tela "O que comprar".
 import { CATEGORIAS, montarLista } from "./previsao.js";
+import { registrar } from "./erros.js";
 
 const $ = (id) => document.getElementById(id);
 let banco = null;
@@ -26,9 +27,10 @@ export function comprasMudaram() {
   if (aberta && casa) carregar();
 }
 
-async function gravar(consulta) {
+async function gravar(consulta, depois) {
   const { error } = await consulta;
   if (error) return aviso("Não consegui gravar. Tente de novo.");
+  depois?.();
   await carregar();
 }
 
@@ -59,7 +61,11 @@ function linha(p, direita, detalhe, botoes) {
   return li;
 }
 
-const marcar = (p, tipo) => () => gravar(banco.from("marcas").insert({ produto: p.chave, tipo, data: hoje() }));
+// `avaliacao` diz se o toque mostrou que a sugestão acertou ou errou (ou nada).
+const marcar = (p, tipo, avaliacao) => () => gravar(
+  banco.from("marcas").insert({ produto: p.chave, tipo, data: hoje() }),
+  avaliacao && (() => registrar(avaliacao, { produto: p.chave, nome: p.nome })),
+);
 const esconder = (p, oculto) => () =>
   gravar(banco.from("ajustes").upsert({ chave: p.chave, oculto }, { onConflict: "casa_id,chave" }));
 
@@ -122,11 +128,16 @@ async function carregar() {
   $("comprar").replaceChildren(...l.comprar.map((p) => linha(
     p, `${numero(p.levar)} ${p.unidade}`,
     `${prazo(p.dias)}${p.inicial ? " · estimativa inicial" : ""}`,
-    [botao("Ainda tenho", marcar(p, "tenho")), botao("Já acabou", marcar(p, "acabou")), botao("Esconder", esconder(p, true))],
+    [
+      // Só é erro quando o app disse que já tinha acabado; "acaba em 3 dias" e ainda ter é esperado.
+      botao("Ainda tenho", marcar(p, "tenho", p.dias === 0 ? "sobrou" : null)),
+      botao("Já acabou", marcar(p, "acabou", "acerto")),
+      botao("Esconder", esconder(p, true)),
+    ],
   )));
   preencher("tem", l.tem.map((p) => linha(
     p, `${numero(p.estoque)} ${p.unidade}`, `${prazo(p.dias)}${p.inicial ? " · estimativa inicial" : ""}`,
-    [botao("Já acabou", marcar(p, "acabou")), botao("Esconder", esconder(p, true))],
+    [botao("Já acabou", marcar(p, "acabou", "faltou")), botao("Esconder", esconder(p, true))],
   )));
   preencher("sem", l.semEstimativa.map((p) => linha(
     p, "", "Diga o que é, ou aguarde a próxima compra dele.", [seletor(p), botao("Esconder", esconder(p, true))],

@@ -1,5 +1,6 @@
 import { desentortar } from "./desentortar.js";
 import { notaLida, notaDescartada } from "./conta.js";
+import { registrar } from "./erros.js";
 
 const $ = (id) => document.getElementById(id);
 const { endpoint, chave } = window.CONFIG;
@@ -31,7 +32,9 @@ async function ler(url) {
     }
   } catch (e) {
     if (meu !== pedido) return;
-    status(e instanceof TypeError || e instanceof SyntaxError ? "Sem resposta do servidor." : e.message, true);
+    const motivo = e instanceof TypeError || e instanceof SyntaxError ? "Sem resposta do servidor." : e.message;
+    status(motivo, true);
+    registrar("leitura", { detalhe: motivo });
   }
 }
 
@@ -165,7 +168,11 @@ async function lerFoto(e) {
     status("Procurando o QR code…");
     const texto = await decodificar(imagem, imagem.width, imagem.height) ??
       await corrigir(imagem, imagem.width, imagem.height);
-    if (!texto) return status(`Não achei um QR code na foto (${imagem.width}×${imagem.height}).`, true);
+    if (!texto) {
+      const motivo = `Não achei um QR code na foto (${imagem.width}×${imagem.height}).`;
+      registrar("leitura", { detalhe: motivo });
+      return status(motivo, true);
+    }
     ler(texto);
   } catch {
     status("Não consegui abrir essa foto.", true);

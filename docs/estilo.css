@@ -28,3 +28,7 @@ li > .linha { flex-basis: 100%; }
 li > .linha select { min-height: 2.5rem; }
 summary { cursor: pointer; padding: .6rem 0; }
 #sugestao-listas { display: grid; gap: .5rem; }
+#indicador { white-space: pre-line; font-weight: 600; }
+#erros > form { margin-top: .5rem; }
+#erros li span { flex: 1; }
+#erros li .pequeno { width: auto; padding: 0 .75rem; }

@@ -79,7 +79,26 @@
       <h2>Compras salvas</h2>
       <ul id="lista-compras"></ul>
     </section>
-    <p class="versao">versão 10</p>
+    <details id="erros" hidden>
+      <summary>Erros e acertos</summary>
+      <p>Últimos 30 dias</p>
+      <p id="indicador"></p>
+      <form id="anotar">
+        <label for="erro-tipo">Anotar um erro</label>
+        <select id="erro-tipo">
+          <option value="faltou">Faltou sem aviso</option>
+          <option value="sobrou">Sugeriu, mas ainda tinha</option>
+          <option value="leitura">Nota não foi lida</option>
+          <option value="outro" selected>Outro erro</option>
+        </select>
+        <input id="erro-texto" maxlength="500" placeholder="O que aconteceu? Não escreva CPF" required>
+        <button type="submit" class="secundario">Anotar</button>
+      </form>
+      <p id="erros-aviso" role="status"></p>
+      <ul id="lista-erros"></ul>
+      <button id="copiar-erros" type="button" class="pequeno" hidden>Copiar registro</button>
+    </details>
+    <p class="versao">versão 11</p>
   </main>
   <script src="vendor/zxing-reader.js"></script>
   <script src="config.js"></script>
